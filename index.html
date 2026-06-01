@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비와 비율 퀴즈 🧮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1D9E75;
+      --green-light: #E1F5EE;
+      --green-mid: #9FE1CB;
+      --green-dark: #085041;
+      --teal-text: #0F6E56;
+      --red-light: #FCEBEB;
+      --red-text: #A32D2D;
+      --red-border: #F09595;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --gray-bg: #F6F5F0;
+      --gray-border: #D3D1C7;
+      --gray-text: #5F5E5A;
+      --white: #ffffff;
+      --text: #2C2C2A;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nanum Gothic', sans-serif;
+      background: var(--gray-bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+      padding: 2rem 2rem 2.5rem;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1.5px solid var(--gray-border);
+    }
+    .site-header .emoji { font-size: 2.5rem; display: block; margin-bottom: 0.4rem; }
+    .site-header h1 { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 0.3rem; }
+    .site-header p { font-size: 14px; color: var(--gray-text); }
+
+    /* Progress */
+    .prog-wrap { margin-bottom: 1.5rem; }
+    .prog-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-text); margin-bottom: 6px; }
+    .prog-bar-bg { background: var(--gray-border); border-radius: 999px; height: 8px; overflow: hidden; }
+    .prog-bar-fill { height: 8px; border-radius: 999px; background: var(--green); transition: width 0.5s ease; }
+
+    /* Question area */
+    .q-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+    .q-tag {
+      font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--green-light); color: var(--teal-text);
+    }
+    .q-num { font-size: 13px; color: var(--gray-text); margin-left: auto; }
+
+    .q-text { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.65; margin-bottom: 1rem; }
+
+    .hint-box {
+      background: var(--green-light);
+      border-left: 4px solid var(--green);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--teal-text);
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+    .hint-box strong { font-weight: 800; }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
+    .opt-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gray-border);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 15px;
+      font-family: 'Nanum Gothic', sans-serif;
+      font-weight: 700;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .opt-btn .opt-letter {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gray-bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--green);
+      background: var(--green-light);
+      transform: translateX(3px);
+    }
+    .opt-btn:hover:not(:disabled) .opt-letter { background: var(--green-mid); }
+    .opt-btn.correct {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--teal-text);
+    }
+    .opt-btn.correct .opt-letter { background: var(--green); color: white; }
+    .opt-btn.wrong {
+      border-color: var(--red-border);
+      background: var(--red-light);
+      color: var(--red-text);
+    }
+    .opt-btn.wrong .opt-letter { background: var(--red-border); color: var(--red-text); }
+    .opt-btn:disabled { cursor: default; transform: none; }
+
+    /* Feedback */
+    .feedback {
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+      display: none;
+      font-weight: 400;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: var(--green-light); color: var(--teal-text); border: 1px solid var(--green-mid); }
+    .feedback.wrong { background: var(--red-light); color: var(--red-text); border: 1px solid var(--red-border); }
+    .feedback strong { font-weight: 800; }
+
+    /* Next button */
+    .next-btn {
+      display: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: white;
+      font-family: 'Nanum Gothic', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .next-btn.show { display: inline-block; }
+    .next-btn:hover { background: var(--teal-text); transform: translateY(-1px); }
+
+    /* Result screen */
+    #result-screen { display: none; }
+    .result-header { text-align: center; margin-bottom: 1.5rem; }
+    .result-emoji { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+    .result-score { font-size: 40px; font-weight: 800; color: var(--text); }
+    .result-msg { font-size: 15px; color: var(--gray-text); margin-top: 0.5rem; line-height: 1.6; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--gray-bg); border-radius: 12px; padding: 14px 10px; text-align: center; }
+    .stat-label { font-size: 12px; color: var(--gray-text); font-weight: 700; margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--text); }
+    .stat-card.s-correct .stat-val { color: var(--teal-text); }
+    .stat-card.s-wrong .stat-val { color: var(--red-text); }
+    .stat-card.s-pct .stat-val { color: var(--amber); }
+
+    .review-title { font-size: 14px; font-weight: 800; color: var(--gray-text); margin-bottom: 10px; }
+    .review-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+    .review-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      border-left: 4px solid;
+    }
+    .review-item.ok { border-color: var(--green); background: var(--green-light); }
+    .review-item.no { border-color: var(--red-border); background: var(--red-light); }
+    .review-item .ri-q { font-weight: 700; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .review-item.ok .ri-q { color: var(--teal-text); }
+    .review-item.no .ri-q { color: var(--red-text); }
+    .review-item .ri-a { color: var(--gray-text); }
+
+    .restart-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: white;
+      font-family: 'Nanum Gothic', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .restart-btn:hover { background: var(--teal-text); }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.25rem 1.25rem 2rem; }
+      .q-text { font-size: 15px; }
+      .stat-grid { grid-template-columns: 1fr 1fr 1fr; }
+      .stat-val { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+<main class="card" role="main">
+
+  <!-- Header -->
+  <div class="site-header">
+    <span class="emoji">🧮</span>
+    <h1>비와 비율 퀴즈</h1>
+    <p>6학년 실생활 문제 · 비율 계산 · 백분율</p>
+  </div>
+
+  <!-- Quiz screen -->
+  <div id="q-screen">
+    <div class="prog-wrap">
+      <div class="prog-labels">
+        <span id="prog-label">진행 중</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-bar-bg">
+        <div class="prog-bar-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="q-meta">
+      <span class="q-tag" id="q-tag"></span>
+      <span class="q-num" id="q-num"></span>
+    </div>
+
+    <p class="q-text" id="q-text"></p>
+
+    <div class="hint-box" id="q-hint"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-btn" id="next-btn">다음 문제 →</button>
+  </div>
+
+  <!-- Result screen -->
+  <div id="result-screen">
+    <div class="result-header">
+      <span class="result-emoji" id="r-emoji"></span>
+      <div class="result-score" id="r-score"></div>
+      <div class="result-msg" id="r-msg"></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card s-correct">
+        <div class="stat-label">맞힌 문제</div>
+        <div class="stat-val" id="r-correct"></div>
+      </div>
+      <div class="stat-card s-wrong">
+        <div class="stat-label">틀린 문제</div>
+        <div class="stat-val" id="r-wrong"></div>
+      </div>
+      <div class="stat-card s-pct">
+        <div class="stat-label">점수</div>
+        <div class="stat-val" id="r-pct"></div>
+      </div>
+    </div>
+    <div class="review-title">문제별 결과</div>
+    <div class="review-list" id="review-list"></div>
+    <button class="restart-btn" id="restart-btn">🔄 다시 풀기</button>
+  </div>
+
+</main>
+
+<script>
+  const LETTERS = ['①', '②', '③', '④'];
+
+  const questions = [
+    {
+      tag: "비율 계산",
+      text: "떡볶이 레시피에 떡 200g, 어묵 50g이 들어갑니다. 전체 재료에서 떡의 비율은 얼마일까요?",
+      hint: "💡 비율 = 비교하는 양 ÷ 기준량. 기준량은 전체(200+50)g이에요.",
+      options: ["0.6", "0.8", "0.5", "0.75"],
+      answer: 1,
+      explain: "전체 재료 = 200 + 50 = 250g, 떡의 비율 = 200 ÷ 250 = 0.8"
+    },
+    {
+      tag: "백분율",
+      text: "학교 도서관에 책이 500권 있는데, 그중 만화책이 75권입니다. 만화책은 전체의 몇 %일까요?",
+      hint: "💡 백분율(%) = 비율 × 100",
+      options: ["10%", "15%", "20%", "25%"],
+      answer: 1,
+      explain: "비율 = 75 ÷ 500 = 0.15, 백분율 = 0.15 × 100 = 15%"
+    },
+    {
+      tag: "실생활 — 지도",
+      text: "지도에서 1cm가 실제 2km를 나타냅니다. 지도에서 학교와 공원 사이의 거리가 3.5cm라면, 실제 거리는 몇 km일까요?",
+      hint: "💡 실제 거리 = 지도 거리 × 기준 거리",
+      options: ["5km", "6km", "7km", "3.5km"],
+      answer: 2,
+      explain: "지도 1cm = 실제 2km이므로, 3.5cm × 2 = 7km"
+    },
+    {
+      tag: "백분율",
+      text: "마트에서 5,000원짜리 과자가 20% 할인됩니다. 할인된 금액은 얼마일까요?",
+      hint: "💡 할인 금액 = 원래 가격 × (할인율 ÷ 100)",
+      options: ["500원", "1,000원", "1,200원", "800원"],
+      answer: 1,
+      explain: "5,000 × 0.20 = 1,000원 할인"
+    },
+    {
+      tag: "비율 계산",
+      text: "반 학생 24명 중 안경을 쓰는 학생이 6명입니다. 안경을 쓰는 학생의 비율은 얼마일까요?",
+      hint: "💡 비율 = 안경 쓰는 학생 수 ÷ 전체 학생 수",
+      options: ["0.25", "0.3", "0.2", "0.4"],
+      answer: 0,
+      explain: "6 ÷ 24 = 0.25"
+    },
+    {
+      tag: "실생활 — 요리",
+      text: "주스를 만들 때 물 300mL에 원액 100mL를 섞습니다. 전체 주스에서 원액의 비율(백분율)은 얼마일까요?",
+      hint: "💡 전체 양 = 물 + 원액. 비율 = 원액 ÷ 전체, 백분율 = 비율 × 100",
+      options: ["20%", "25%", "30%", "33%"],
+      answer: 1,
+      explain: "전체 = 300 + 100 = 400mL, 원액 비율 = 100 ÷ 400 = 0.25 → 25%"
+    },
+    {
+      tag: "비율 계산",
+      text: "과수원에서 사과 120개를 수확했는데, 그중 상한 것이 15개입니다. 팔 수 있는 사과의 비율은 얼마일까요?",
+      hint: "💡 팔 수 있는 사과 = 전체 - 상한 것",
+      options: ["0.75", "0.875", "0.8", "0.85"],
+      answer: 1,
+      explain: "팔 수 있는 사과 = 120 - 15 = 105개, 비율 = 105 ÷ 120 = 0.875"
+    },
+    {
+      tag: "백분율",
+      text: "우리 반 학생 30명 중 급식을 남기지 않은 학생이 21명입니다. 급식을 남기지 않은 학생은 전체의 몇 %일까요?",
+      hint: "💡 백분율(%) = (해당 학생 수 ÷ 전체 학생 수) × 100",
+      options: ["60%", "65%", "70%", "75%"],
+      answer: 2,
+      explain: "21 ÷ 30 = 0.7 → 0.7 × 100 = 70%"
+    },
+    {
+      tag: "실생활 — 운동",
+      text: "민준이는 자유투 연습을 했습니다. 40번 던져서 28번 성공했습니다. 자유투 성공률은 몇 %일까요?",
+      hint: "💡 성공률(%) = (성공 횟수 ÷ 전체 횟수) × 100",
+      options: ["60%", "65%", "70%", "75%"],
+      answer: 2,
+      explain: "28 ÷ 40 = 0.7 → 0.7 × 100 = 70%"
+    },
+    {
+      tag: "비율 계산",
+      text: "학교 텃밭의 넓이가 25m²이고, 그중 딸기를 심은 곳이 5m²입니다. 딸기 구역의 비율을 백분율로 나타내면 몇 %일까요?",
+      hint: "💡 비율 = 딸기 구역 ÷ 전체 텃밭, 백분율 = 비율 × 100",
+      options: ["15%", "20%", "25%", "30%"],
+      answer: 1,
+      explain: "5 ÷ 25 = 0.2 → 0.2 × 100 = 20%"
+    }
+  ];
+
+  let cur = 0, score = 0, answered = false;
+  const results = [];
+
+  function load(i) {
+    answered = false;
+    const q = questions[i];
+    const pct = Math.round(i / questions.length * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent = pct + '%';
+    document.getElementById('prog-label').textContent = '문제 ' + (i + 1) + ' / ' + questions.length;
+    document.getElementById('q-tag').textContent = q.tag;
+    document.getElementById('q-num').textContent = (i + 1) + ' / ' + questions.length;
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('q-hint').innerHTML = q.hint;
+
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+
+    const nb = document.getElementById('next-btn');
+    nb.className = 'next-btn';
+
+    const opts = document.getElementById('options');
+    opts.innerHTML = '';
+    q.options.forEach((o, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerHTML = '<span class="opt-letter">' + LETTERS[idx] + '</span>' + o;
+      btn.setAttribute('aria-label', '선택지 ' + LETTERS[idx] + ': ' + o);
+      btn.onclick = () => choose(idx, btn);
+      opts.appendChild(btn);
+    });
+  }
+
+  function choose(idx, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[cur];
+    const allBtns = document.querySelectorAll('.opt-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedback');
+    if (idx === q.answer) {
+      btn.classList.add('correct');
+      fb.className = 'feedback correct show';
+      fb.innerHTML = '✅ <strong>정답이에요!</strong> ' + q.explain;
+      score++;
+      results.push({ q: q.text, correct: true, answer: q.options[q.answer] });
+    } else {
+      btn.classList.add('wrong');
+      allBtns[q.answer].classList.add('correct');
+      fb.className = 'feedback wrong show';
+      fb.innerHTML = '❌ <strong>아쉬워요.</strong> 정답: ' + q.options[q.answer] + '<br>' + q.explain;
+      results.push({ q: q.text, correct: false, answer: q.options[q.answer] });
+    }
+    document.getElementById('next-btn').className = 'next-btn show';
+  }
+
+  document.getElementById('next-btn').onclick = () => {
+    cur++;
+    if (cur < questions.length) {
+      load(cur);
+    } else {
+      showResult();
+    }
+  };
+
+  function showResult() {
+    document.getElementById('q-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+
+    const pct = Math.round(score / questions.length * 100);
+    const emojis = [0,'😢',40,'😅',60,'🙂',80,'😊',100,'🎉'];
+    let emoji = '😢';
+    if (pct >= 100) emoji = '🎉';
+    else if (pct >= 80) emoji = '😊';
+    else if (pct >= 60) emoji = '🙂';
+    else if (pct >= 40) emoji = '😅';
+
+    document.getElementById('r-emoji').textContent = emoji;
+    document.getElementById('r-score').textContent = score + ' / ' + questions.length;
+
+    const msgs = [
+      [0, 39, '비율 개념을 다시 한번 복습해봐요. 할 수 있어요!'],
+      [40, 59, '조금만 더 연습하면 잘 할 수 있을 거예요!'],
+      [60, 79, '잘 하고 있어요! 헷갈린 문제를 다시 확인해보세요.'],
+      [80, 99, '훌륭해요! 비율 계산 실력이 정말 좋네요.'],
+      [100, 100, '완벽해요! 비와 비율 마스터입니다! 🏆']
+    ];
+    const msg = msgs.find(m => pct >= m[0] && pct <= m[1]);
+    document.getElementById('r-msg').textContent = msg[2];
+    document.getElementById('r-correct').textContent = score + '개';
+    document.getElementById('r-wrong').textContent = (questions.length - score) + '개';
+    document.getElementById('r-pct').textContent = pct + '점';
+
+    const rl = document.getElementById('review-list');
+    rl.innerHTML = '';
+    results.forEach((r, i) => {
+      const el = document.createElement('div');
+      el.className = 'review-item ' + (r.correct ? 'ok' : 'no');
+      const qShort = r.q.length > 30 ? r.q.slice(0, 30) + '…' : r.q;
+      el.innerHTML =
+        '<div class="ri-q">' + (r.correct ? '✓' : '✗') + ' 문제 ' + (i + 1) + ': ' + qShort + '</div>' +
+        '<div class="ri-a">정답: ' + r.answer + '</div>';
+      rl.appendChild(el);
+    });
+  }
+
+  document.getElementById('restart-btn').onclick = () => {
+    cur = 0; score = 0; results.length = 0;
+    document.getElementById('q-screen').style.display = 'block';
+    document.getElementById('result-screen').style.display = 'none';
+    load(0);
+  };
+
+  load(0);
+</script>
+</body>
+</html>
